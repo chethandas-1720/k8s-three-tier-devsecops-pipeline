@@ -164,7 +164,7 @@ export default function App() {
         "div",
         { onClick: () => { setView("store"); setSelectedProduct(null); }, style: { cursor: "pointer", display: "flex", alignItems: "baseline", gap: "4px" } },
         e("span", { style: { fontSize: "24px", fontWeight: 800, color: "#ffffff", letterSpacing: "-0.5px" } }, "kube"),
-        e("span", { style: { fontSize: "24px", fontWeight: 800, color: "#ff9900" } }, "store"),
+        e("span", { style: { fontSize: "24px", fontWeight: 800, color: "#ff9900" } }, "zon"),
         e("span", { style: { fontSize: "11px", color: "#94a3b8", marginLeft: "4px" } }, ".in")
       ),
       // Search Bar with Category Selector
