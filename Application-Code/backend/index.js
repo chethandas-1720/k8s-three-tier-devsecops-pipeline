@@ -170,7 +170,7 @@ async function connectDB() {
     }
     await mongoose.connect(process.env.MONGO_CONN_STR, options);
     isDbConnected = true;
-    console.log("Connected to MongoDB for KubeStore Amazon-Edition API");
+    console.log("Connected to MongoDB for KubeZon Amazon-Edition API");
 
     const count = await Product.countDocuments();
     if (count === 0) {
@@ -254,4 +254,4 @@ app.patch("/api/orders/:id/cancel", async (req, res) => {
 });
 
 const PORT = 3500;
-app.listen(PORT, () => console.log(`KubeStore Amazon-Edition API listening on port ${PORT}`));
+app.listen(PORT, () => console.log(`KubeZon Amazon-Edition API listening on port ${PORT}`));

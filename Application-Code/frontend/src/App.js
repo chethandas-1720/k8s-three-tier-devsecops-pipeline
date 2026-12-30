@@ -178,7 +178,7 @@ export default function App() {
         ),
         e("input", {
           type: "text",
-          placeholder: "Search KubeStore.in for keyboards, monitors, ARM64 servers...",
+          placeholder: "Search KubeZon.in for keyboards, monitors, ARM64 servers...",
           value: search,
           onChange: (ev) => setSearch(ev.target.value),
           style: { flex: 1, padding: "10px 14px", border: "none", outline: "none", fontSize: "14px", color: "#0f172a" }
@@ -336,7 +336,7 @@ export default function App() {
           { style: { background: "#1e293b", padding: "24px", borderRadius: "12px", border: "1px solid #334155" } },
           e("h2", { style: { marginTop: 0 } }, "Shopping Cart"),
           cart.length === 0
-            ? e("p", { style: { color: "#94a3b8" } }, "Your KubeStore Cart is empty.")
+            ? e("p", { style: { color: "#94a3b8" } }, "Your KubeZon Cart is empty.")
             : cart.map((item) =>
                 e("div", { key: item._id, style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", borderBottom: "1px solid #334155" } },
                   e("div", null,

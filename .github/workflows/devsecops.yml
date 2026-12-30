@@ -15,8 +15,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  FRONTEND_IMAGE: ghcr.io/chethandas-1720/three-tier-frontend
-  BACKEND_IMAGE: ghcr.io/chethandas-1720/three-tier-backend
+  FRONTEND_IMAGE: ghcr.io/chethandas-1720/kubezon-frontend
+  BACKEND_IMAGE: ghcr.io/chethandas-1720/kubezon-backend
 
 jobs:
   security-scan-repo:
@@ -118,8 +118,8 @@ jobs:
       - name: Update Frontend & Backend image tags
         run: |
           SHORT_SHA=${{ github.sha }}
-          sed -i "s|image: ghcr.io/chethandas-1720/three-tier-frontend:.*|image: ghcr.io/chethandas-1720/three-tier-frontend:${SHORT_SHA}|g" Kubernetes-Manifests-file/Frontend/deployment.yaml
-          sed -i "s|image: ghcr.io/chethandas-1720/three-tier-backend:.*|image: ghcr.io/chethandas-1720/three-tier-backend:${SHORT_SHA}|g" Kubernetes-Manifests-file/Backend/deployment.yaml
+          sed -i "s|image: ghcr.io/chethandas-1720/kubezon-frontend:.*|image: ghcr.io/chethandas-1720/kubezon-frontend:${SHORT_SHA}|g" Kubernetes-Manifests-file/Frontend/deployment.yaml
+          sed -i "s|image: ghcr.io/chethandas-1720/kubezon-backend:.*|image: ghcr.io/chethandas-1720/kubezon-backend:${SHORT_SHA}|g" Kubernetes-Manifests-file/Backend/deployment.yaml
 
       - name: Commit and push updated manifests
         run: |
