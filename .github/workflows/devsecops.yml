@@ -1,0 +1,129 @@
+name: Three-Tier DevSecOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Application-Code/**'
+      - '.github/workflows/devsecops.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+  security-events: write
+
+env:
+  REGISTRY: ghcr.io
+  FRONTEND_IMAGE: ghcr.io/chethandas-1720/three-tier-frontend
+  BACKEND_IMAGE: ghcr.io/chethandas-1720/three-tier-backend
+
+jobs:
+  security-scan-repo:
+    name: 1. Repo & IaC Security Scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem & misconfiguration scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0'
+
+  build-scan-push:
+    name: 2. Build, Scan & Push Multi-Arch Images
+    needs: security-scan-repo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (for ARM64 Apple Silicon builds)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Frontend Docker image (local scan target)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Application-Code/frontend
+          load: true
+          tags: ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+
+      - name: Trivy Scan - Frontend Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+          format: 'table'
+          exit-code: '0'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Build & Push Multi-Arch Frontend Image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Application-Code/frontend
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+            ${{ env.FRONTEND_IMAGE }}:latest
+
+      - name: Build Backend Docker image (local scan target)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Application-Code/backend
+          load: true
+          tags: ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+
+      - name: Trivy Scan - Backend Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+          format: 'table'
+          exit-code: '0'
+          severity: 'CRITICAL,HIGH'
+
+      - name: Build & Push Multi-Arch Backend Image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Application-Code/backend
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+            ${{ env.BACKEND_IMAGE }}:latest
+
+  update-gitops-manifests:
+    name: 3. Update Kubernetes Manifests (GitOps)
+    needs: build-scan-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update Frontend & Backend image tags
+        run: |
+          SHORT_SHA=${{ github.sha }}
+          sed -i "s|image: ghcr.io/chethandas-1720/three-tier-frontend:.*|image: ghcr.io/chethandas-1720/three-tier-frontend:${SHORT_SHA}|g" Kubernetes-Manifests-file/Frontend/deployment.yaml
+          sed -i "s|image: ghcr.io/chethandas-1720/three-tier-backend:.*|image: ghcr.io/chethandas-1720/three-tier-backend:${SHORT_SHA}|g" Kubernetes-Manifests-file/Backend/deployment.yaml
+
+      - name: Commit and push updated manifests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add Kubernetes-Manifests-file/Frontend/deployment.yaml Kubernetes-Manifests-file/Backend/deployment.yaml
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore(gitops): update image tags to ${{ github.sha }}" && git push)
