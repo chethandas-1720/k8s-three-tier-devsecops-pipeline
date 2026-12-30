@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: ghcr.io/chethandas-1720/three-tier-frontend:2334b3ebbd9fc939ffa54bab007aa59de73ac1e3
+        image: ghcr.io/chethandas-1720/three-tier-frontend:08a82df867c12ded00f5a0efa7c76c3a67d8c6d8
         imagePullPolicy: Always
         env:
           - name: REACT_APP_BACKEND_URL
