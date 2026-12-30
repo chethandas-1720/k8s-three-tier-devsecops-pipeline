@@ -93,4 +93,4 @@ kubectl apply -f argocd/application.yaml
 * **Web Application:** `http://localhost`
 * **ArgoCD Dashboard:** `kubectl port-forward svc/argocd-server -n argocd 8080:443` → `https://localhost:8080`
 * **Grafana Dashboards:** `kubectl port-forward svc/monitoring-grafana -n monitoring 3000:80` → `http://localhost:3000`
-* **Public Tunnel Access:** `cloudflared tunnel --url http://localhost:80`
+* **Public Tunnel Access:** `ssh -p 443 -R0:127.0.0.1:80 a.pinggy.io`
